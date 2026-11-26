@@ -1,0 +1,54 @@
+server:
+  port: 8080
+  tomcat:
+    threads:
+      max: 200
+      min-spare: 20
+
+spring:
+  application:
+    name: shortlink
+  # 内嵌 H2 内存库：克隆项目后不需要安装 MySQL 就能直接跑
+  datasource:
+    url: jdbc:h2:mem:shortlink;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 4
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      encoding: UTF-8
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+shortlink:
+  # 返回给用户的短链前缀，部署时改成真实域名
+  domain: http://localhost:8080
+  code-length: 6
+  # 对自增 ID 做可逆混淆，避免短码被顺序遍历
+  code-obfuscation: true
+  custom-code-min-length: 4
+  custom-code-max-length: 16
+  # 号段发号器：一次领 1000 个号，DB 压力被摊薄 1000 倍
+  id-step: 1000
+  # 布隆过滤器：100 万条短码，1% 误判率
+  bloom-expected-insertions: 1000000
+  bloom-false-positive-rate: 0.01
+  # 单 IP 每秒 100 次
+  limit-qps: 100
+  cache-max-size: 200000
+  cache-ttl-seconds: 600
+  null-cache-ttl-seconds: 60
+  max-url-length: 2048
+  max-expire-days: 3650
+
+logging:
+  level:
+    root: INFO
+    com.example.shortlink: INFO
